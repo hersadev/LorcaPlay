@@ -24,6 +24,8 @@ interface ApiCard {
   lore: number | null
   inkwell: boolean
   text: string | null
+  keywords: string[] | null
+  prices?: { usd?: string | null; usd_foil?: string | null }
   image_uris?: { digital?: { normal?: string } }
 }
 
@@ -50,7 +52,15 @@ const slim = (c: ApiCard, set: string): Card => ({
   inkwell: c.inkwell,
   text: c.text,
   img: c.image_uris?.digital?.normal ?? null,
+  keywords: c.keywords ?? [],
+  usd: price(c.prices?.usd),
+  usdFoil: price(c.prices?.usd_foil),
 })
+
+function price(v: string | null | undefined) {
+  const n = v == null ? NaN : Number(v)
+  return Number.isFinite(n) ? n : null
+}
 
 export async function fetchSets(): Promise<LorcanaSet[]> {
   const { results } = await getJson<{ results: ApiSet[] }>('/sets')

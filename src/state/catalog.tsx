@@ -1,10 +1,11 @@
-import { get, set } from 'idb-keyval'
+import { del, get, set } from 'idb-keyval'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { fetchCatalog } from '../lib/api'
 import type { Card, Catalog, LorcanaSet } from '../lib/types'
 
-const KEY = 'lorcaplay.catalog.v1'
+// v2: añade palabras clave y precios
+const KEY = 'lorcaplay.catalog.v2'
 const MAX_AGE = 1000 * 60 * 60 * 24 * 3 // se refresca cada 3 días
 
 interface CatalogState {
@@ -53,6 +54,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
+    void del('lorcaplay.catalog.v1').catch(() => undefined)
     get<Catalog>(KEY)
       .catch(() => undefined)
       .then((cached) => {
