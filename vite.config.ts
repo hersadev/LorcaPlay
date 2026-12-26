@@ -1,14 +1,17 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import pkg from './package.json' with { type: 'json' }
 
 // Se publica en GitHub Pages bajo /LorcaPlay/ (también en desarrollo, para que coincidan las rutas)
 export default defineConfig({
   base: '/LorcaPlay/',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // La app avisa de las versiones nuevas en lugar de recargarse sola
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
       pwaAssets: { config: true },
       manifest: {
@@ -32,6 +35,16 @@ export default defineConfig({
               cacheName: 'lorcast-api',
               networkTimeoutSeconds: 6,
               expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Motor y datos del reconocimiento de texto del escáner
+            urlPattern: ({ url }) => url.origin === 'https://cdn.jsdelivr.net',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ocr',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 180 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
