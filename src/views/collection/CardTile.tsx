@@ -7,16 +7,18 @@ interface Props {
   card: Card
   owned: Owned
   showSet?: boolean
+  wished?: boolean
   onOpen: (card: Card) => void
   onChange: (id: string, kind: keyof Owned, delta: number) => void
 }
 
-export const CardTile = memo(function CardTile({ card, owned, showSet, onOpen, onChange }: Props) {
+export const CardTile = memo(function CardTile({ card, owned, showSet, wished, onOpen, onChange }: Props) {
   const count = owned.n + owned.f
   return (
     <article className={`tile ${count ? 'tile--owned' : 'tile--missing'}`}>
       <button className="tile__img" onClick={() => onOpen(card)} aria-label={`Ver ${cardTitle(card)}`}>
         <CardImage src={card.img} name={cardTitle(card)} ink={card.ink} />
+        {wished && <span className="tile__wish" aria-label="Deseada">♥</span>}
         {count > 0 && (
           <span className="tile__badge">
             ×{count}

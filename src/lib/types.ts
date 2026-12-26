@@ -25,6 +25,9 @@ export interface Card {
   inkwell: boolean
   text: string | null
   img: string | null
+  keywords: string[]
+  usd: number | null
+  usdFoil: number | null
 }
 
 export interface Catalog {
@@ -33,10 +36,21 @@ export interface Catalog {
   updatedAt: number
 }
 
-/** Copias que tenemos de una carta */
+/** Un grupo de copias iguales de una carta (mismo acabado, idioma y estado) */
+export interface Lot {
+  foil: boolean
+  lang: string
+  cond: string
+  qty: number
+}
+
+/** Colección guardada: lotes de copias por id de carta */
+export type Collection = Record<string, Lot[]>
+
+/** Recuento de copias de una carta */
 export interface Owned {
   n: number // normal
   f: number // foil
 }
 
-export type Collection = Record<string, Owned>
+export type Counts = Record<string, Owned>

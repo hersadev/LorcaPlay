@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { EMPTY } from '../../lib/owned'
 import type { Card } from '../../lib/types'
 import { useCollection } from '../../state/collection'
 import { CardDetail } from './CardDetail'
@@ -7,11 +8,10 @@ import { CardTile } from './CardTile'
 const PAGE = 120
 
 export function CardGrid({ cards, showSet }: { cards: Card[]; showSet?: boolean }) {
-  const { owned, change } = useCollection()
+  const { owned, change, wish } = useCollection()
   const [open, setOpen] = useState<Card | null>(null)
   const [limit, setLimit] = useState(PAGE)
   const onOpen = useCallback((c: Card) => setOpen(c), [])
-  const EMPTY = { n: 0, f: 0 }
 
   if (!cards.length) return <p className="empty">No hay cartas que coincidan.</p>
 
@@ -24,6 +24,7 @@ export function CardGrid({ cards, showSet }: { cards: Card[]; showSet?: boolean 
             card={c}
             owned={owned[c.id] ?? EMPTY}
             showSet={showSet}
+            wished={wish.has(c.id)}
             onOpen={onOpen}
             onChange={change}
           />
