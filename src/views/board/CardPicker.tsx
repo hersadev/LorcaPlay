@@ -7,7 +7,7 @@ import type { Card } from '../../lib/types'
 import { useStored } from '../../lib/useStored'
 import { useCatalog } from '../../state/catalog'
 import { useCollection } from '../../state/collection'
-import { useGame } from '../../state/game'
+import { keywordValues, useGame } from '../../state/game'
 import type { Player } from '../../state/game'
 
 const LIMIT = 50
@@ -50,10 +50,13 @@ export function CardPicker({ player, onClose }: { player: Player; onClose: () =>
     })
   }, [playable, q, ink, mine, ownedTitles])
 
+  const inkLeft = player.inkwell - player.inkUsed
+
   const play = (c: Card) => {
     dispatch({
       type: 'play',
       pid: player.id,
+      cost: c.cost,
       card: {
         cardId: c.id,
         name: c.name,
@@ -64,6 +67,8 @@ export function CardPicker({ player, onClose }: { player: Player; onClose: () =>
         willpower: c.willpower ?? 1,
         strength: c.strength,
         lore: c.lore,
+        keywords: c.keywords,
+        ...keywordValues(c.text),
       },
     })
     onClose()
@@ -74,6 +79,9 @@ export function CardPicker({ player, onClose }: { player: Player; onClose: () =>
   return (
     <Modal title={`Jugar carta · ${player.name}`} onClose={onClose} className="modal--tall">
       <div className="picker">
+        {player.inkwell > 0 && (
+          <p className="muted small">Tinta disponible: {inkLeft} de {player.inkwell}. Al jugar una carta se paga su coste.</p>
+        )}
         <input
           className="input"
           type="search"
@@ -114,7 +122,9 @@ export function CardPicker({ player, onClose }: { player: Player; onClose: () =>
                   <strong>{c.name}</strong>
                   {c.version && <small>{c.version}</small>}
                   <span className="picker__stats">
-                    {c.cost != null && <span className="cost">{c.cost}</span>}
+                    {c.cost != null && (
+                      <span className={`cost ${player.inkwell > 0 && c.cost > inkLeft ? 'cost--short' : ''}`}>{c.cost}</span>
+                    )}
                     {c.strength != null && <span><SwordIcon /> {c.strength}</span>}
                     <span><ShieldIcon /> {c.willpower}</span>
                     {c.lore != null && <span><LoreIcon /> {c.lore}</span>}
@@ -159,6 +169,9 @@ function CustomCard({ player, onBack, onDone }: { player: Player; onBack: () => 
         willpower: Math.max(1, willpower),
         strength: kind === 'Location' ? null : strength,
         lore,
+        keywords: [],
+        challenger: 0,
+        resist: 0,
       },
     })
     onDone()
