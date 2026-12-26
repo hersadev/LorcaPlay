@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { BUZZ, buzz } from '../lib/haptics'
 import { inkColor } from '../lib/lorcana'
 import { useGame, winnerOf } from '../state/game'
 import { LoreIcon } from './icons'
@@ -6,7 +8,13 @@ import { LoreIcon } from './icons'
 export function WinnerOverlay() {
   const { game, dispatch } = useGame()
   const winner = winnerOf(game)
-  if (!winner || game.winnerAck === winner.id) return null
+  const show = !!winner && game.winnerAck !== winner.id
+
+  useEffect(() => {
+    if (show) buzz(BUZZ.win)
+  }, [show])
+
+  if (!winner || !show) return null
 
   return (
     <div className="winner" style={{ '--ink': inkColor(winner.ink) } as React.CSSProperties} role="alertdialog" aria-label="Ganador">
